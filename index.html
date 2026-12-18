@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<title>Тесты к сессии</title>
+<style>
+  :root {
+    --bg: #0b0b10;
+    --card: #15161c;
+    --card-2: #1c1d26;
+    --text: #f2f2f5;
+    --muted: #9699a6;
+    --accent: #7c5cff;
+    --accent-2: #5b8bff;
+    --ok: #34c759;
+    --err: #ff4d6a;
+    --exam: #d62839;
+    --border: #262732;
+    --radius: 18px;
+    --tap: 54px;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4f5f8;
+      --card: #ffffff;
+      --card-2: #f0f1f5;
+      --text: #15161c;
+      --muted: #666a78;
+      --border: #e4e5ec;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1.5;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap {
+    max-width: 640px;
+    transition: max-width .2s ease;
+    margin: 0 auto;
+    padding: 20px 16px 32px;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  header h1 {
+    font-size: 20px; margin: 0; font-weight: 700; letter-spacing: -0.01em;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    min-height: var(--tap);
+    padding: 0 20px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .08s ease, background .15s ease;
+    width: 100%;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 8px 24px -8px rgba(124, 92, 255, 0.5);
+  }
+  .btn.ghost { background: transparent; }
+  .btn.sm { min-height: 40px; padding: 0 14px; font-size: 15px; border-radius: 10px; width: auto; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 14px;
+  }
+  .label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  select {
+    width: 100%;
+    min-height: var(--tap);
+    padding: 0 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 17px;
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+    background-size: 6px 6px;
+    background-repeat: no-repeat;
+    padding-right: 40px;
+    margin-bottom: 14px;
+  }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-row .t-label { font-size: 16px; }
+  .toggle {
+    position: relative;
+    width: 52px; height: 32px;
+    background: var(--card-2);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .2s;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 26px; height: 26px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform .2s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { transform: translateX(20px); }
+
+  .actions { display: grid; gap: 10px; margin-top: 18px; }
+
+  /* Quiz card */
+  .qcard {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 24px;
+    min-height: 420px;
+    display: flex; flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .qmeta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; color: var(--muted);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .opt.chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--card-2)); }
+  .opt.chosen .letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .exam-tag { color: var(--exam); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+  .btn.exam {
+    background: var(--exam); color: #fff; border-color: transparent;
+    box-shadow: 0 8px 22px -10px rgba(214, 40, 57, 0.55);
+    letter-spacing: .01em;
+  }
+  .btn.exam:disabled { box-shadow: none; }
+  .qcard.is-exam { border-color: color-mix(in srgb, var(--exam) 35%, var(--border)); }
+  .qcard.is-exam .bar > div { background: var(--exam); }
+  /* Chosen answer on the exam is neutral: red would read as "wrong". */
+  .qcard.is-exam .opt.chosen { border-color: var(--text); background: var(--card-2); }
+  .qcard.is-exam .opt.chosen .letter { background: var(--text); border-color: var(--text); color: var(--card); }
+  .exam-nav {
+    display: flex; gap: 6px;
+    overflow-x: auto; scrollbar-width: none;
+    margin: 0 -4px 18px; padding: 2px 4px 4px;
+    scroll-behavior: smooth;
+  }
+  .exam-nav::-webkit-scrollbar { display: none; }
+  .nav-n {
+    flex: none; width: 38px; height: 38px;
+    border-radius: 10px; border: 2px solid transparent;
+    background: var(--card-2); color: var(--muted);
+    font: inherit; font-size: 15px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .nav-n.done { background: var(--accent-2); color: #fff; }
+  .nav-n.cur { border-color: var(--text); color: var(--text); }
+  .nav-n.done.cur { color: #fff; }
+  .exam-step { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .exam-step .btn:disabled { opacity: .4; cursor: default; }
+  .exam-finish { margin-top: 10px; }
+  .link-btn {
+    display: block; width: 100%;
+    background: none; border: 0; padding: 4px 0 6px;
+    font: inherit; font-size: 15px; font-weight: 600; color: var(--accent);
+    cursor: pointer; text-align: center;
+  }
+  .exam-block {
+    margin-top: 22px; padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .exam-head {
+    font-size: 13px; font-weight: 700; color: var(--exam);
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .exam-text { font-size: 15px; color: var(--muted); margin: 4px 0 12px; }
+  .link-btn:hover { color: var(--text); }
+  .wheel-wrap { position: relative; height: 240px; margin: 18px 0 22px; }
+  .wheel {
+    height: 100%; overflow-y: auto; scroll-snap-type: y mandatory;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    padding: 96px 0;
+    -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+            mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+    position: relative; z-index: 1;
+  }
+  .wheel::-webkit-scrollbar { display: none; }
+  .wheel-item {
+    height: 48px; line-height: 48px; text-align: center;
+    scroll-snap-align: center;
+    font-size: 22px; font-weight: 600; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer; user-select: none;
+    transition: color .12s ease, font-size .12s ease;
+  }
+  .wheel-item.on { color: var(--text); font-size: 28px; font-weight: 700; }
+  .wheel-band {
+    position: absolute; left: 0; right: 0; top: 50%; height: 48px; margin-top: -24px;
+    border-radius: 12px; background: var(--card-2);
+  }
+  .exam-setup { min-height: 0; }
+  .es-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .es-sub { color: var(--muted); font-size: 15px; margin: 4px 0 14px; }
+  .review { margin-top: 28px; text-align: left; display: grid; gap: 12px; }
+  .review-h { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .review-item { padding: 14px 16px; border-radius: 14px; background: var(--card-2); font-size: 16px; line-height: 1.45; }
+  .review-item .rq { font-weight: 600; margin-bottom: 8px; }
+  .review-item .ra { color: var(--err); }
+  .review-item .rc { color: var(--ok); }
+  .copy-btn {
+    display: inline-flex; align-items: center;
+    align-self: flex-start;
+    margin: 2px 0 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font: inherit; font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: color .12s ease, border-color .12s ease;
+  }
+  .copy-btn:hover { color: var(--text); border-color: var(--muted); }
+  .copy-btn.done { color: var(--ok); border-color: var(--ok); }
+  .bar {
+    height: 6px; background: var(--card-2);
+    border-radius: 3px; overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .bar > div {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width .3s;
+  }
+  .qtext {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 20px;
+    white-space: pre-wrap;
+    letter-spacing: -0.01em;
+  }
+  .opts { display: grid; gap: 10px; margin-top: auto; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 12px;
+    width: 100%;
+    min-height: var(--tap);
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 17px;
+    text-align: left;
+    cursor: pointer;
+    line-height: 1.4;
+    transition: transform .08s ease, border-color .15s, background .15s;
+  }
+  .opt:active { transform: scale(0.99); }
+  .opt .letter {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+    color: var(--muted);
+  }
+  .opt.correct { border-color: var(--ok); background: rgba(52, 199, 89, 0.12); }
+  .opt.correct .letter { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .opt.wrong { border-color: var(--err); background: rgba(255, 77, 106, 0.12); }
+  .opt.wrong .letter { background: var(--err); color: #fff; border-color: var(--err); }
+  .opt:disabled { cursor: default; }
+
+  .next-wrap {
+    margin-top: 16px;
+    display: none;
+  }
+  .next-wrap.show { display: block; }
+  .explain {
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--card-2);
+    border-left: 3px solid var(--accent);
+    font-size: 16px; line-height: 1.5;
+  }
+  .explain-h {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+
+  .result {
+    text-align: center; padding: 40px 20px;
+  }
+  .result .score {
+    font-size: 48px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .result .sub { color: var(--muted); font-size: 16px; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--card-2); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 13px; color: var(--muted); font-weight: 600;
+  }
+  .stats {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat {
+    background: var(--card-2);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat .num { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .stat .lab { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+  .hint {
+    color: var(--muted); font-size: 14px;
+    padding: 12px 14px;
+    background: var(--card-2);
+    border-radius: 12px;
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+
+  .range-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  }
+  .range-head .label { margin-bottom: 8px; }
+  .range-actions { display: inline-flex; gap: 16px; }
+  .range-reset:disabled { color: var(--muted); opacity: .5; cursor: default; }
+  .range-reset {
+    background: none; border: 0; padding: 0 0 8px; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--accent);
+  }
+  .blocks {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px;
+  }
+  .block {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font: inherit; font-size: 15px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background .12s ease, border-color .12s ease, transform .08s ease;
+  }
+  .block:active { transform: scale(0.96); }
+  .block.on {
+    background: color-mix(in srgb, var(--accent) 16%, var(--card-2));
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .topics-sum { font-size: 14px; font-weight: 600; color: var(--muted); padding-bottom: 8px; white-space: nowrap; }
+  .topics { display: grid; gap: 8px; margin-bottom: 18px; }
+  .topic {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; min-height: 52px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font: inherit; font-size: 16px; line-height: 1.35; text-align: left;
+    cursor: pointer;
+    transition: background .12s ease, border-color .12s ease, transform .08s ease;
+  }
+  .topic:active { transform: scale(0.99); }
+  .topic .box {
+    flex: none; width: 24px; height: 24px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    display: grid; place-items: center;
+    transition: background .12s ease, border-color .12s ease;
+  }
+  .topic .box svg { width: 14px; height: 14px; opacity: 0; }
+  .topic .name { flex: 1; min-width: 0; }
+  .topic .cnt {
+    flex: none; font-size: 14px; font-weight: 600; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .topic.on {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--card-2));
+  }
+  .topic.on .box { background: var(--accent); border-color: var(--accent); }
+  .topic.on .box svg { opacity: 1; }
+  .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+  .empty-note { font-size: 15px; color: var(--muted); padding: 4px 0 14px; }
+  @media (min-width: 980px) {
+    .wrap.wide { max-width: 1180px; }
+    .wrap.wide .qcard { max-width: 820px; margin-left: auto; margin-right: auto; }
+    .setup-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    .setup-grid .topics { margin-bottom: 0; }
+    .col-b { position: sticky; top: 20px; }
+  }
+  .range-more {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: 0; cursor: pointer;
+    padding: 10px 0 0;
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--muted);
+  }
+  .range-more span { display: inline-block; transition: transform .15s ease; }
+  .range-more.open span { transform: rotate(180deg); }
+  .range-exact[hidden] { display: none; }
+  .range-exact {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 8px;
+    font-size: 15px; color: var(--muted);
+  }
+  .range-exact input {
+    width: 76px; min-height: 44px;
+    border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--text);
+    font: inherit; font-size: 17px; font-weight: 600; text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .range-exact input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .range-sum { margin-left: auto; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+  @media (max-width: 420px) {
+    body { font-size: 17px; }
+    .wrap { padding: 16px 12px 24px; }
+    .qtext { font-size: 19px; }
+    .card, .qcard { padding: 18px; }
+    header h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+
+<header>
+  <h1>Тесты</h1>
+  <button class="btn sm ghost" id="homeBtn" onclick="goHome()" style="display:none;">← в меню</button>
+</header>
+
+<div id="setup">
+  <div class="card setup-card">
+    <div class="stats" id="stats"></div>
+
+    <div class="setup-grid">
+    <div class="col-a">
+    <span class="label">Предмет</span>
+    <select id="subject"></select>
+
+    <div class="range-head">
+      <span class="label">Темы</span>
+      <span class="range-actions">
+        <span class="topics-sum" id="topicsSum"></span>
+        <button class="range-reset" id="topicsAll" onclick="toggleAllTopics()">Все</button>
+      </span>
+    </div>
+    <div class="topics" id="topics"></div>
+    </div>
+
+    <div class="col-b">
+    <div id="rangeBox">
+    <div class="range-head">
+      <span class="label">Какие вопросы</span>
+      <span class="range-actions">
+        <button class="range-reset" id="rangeAll" onclick="setRange(1, topicLen())">Все</button>
+        <button class="range-reset" id="rangeNone" onclick="setPicked(new Set())">Снять все</button>
+      </span>
+    </div>
+    <div class="blocks" id="blocks"></div>
+    <button class="range-more" id="rangeMore" onclick="toggleExact()">Точный диапазон <span id="rangeMoreArrow">▾</span></button>
+    <div class="range-exact" id="rangeExact" hidden>
+      <span>с</span>
+      <input type="number" inputmode="numeric" id="rFrom" min="1">
+      <span>по</span>
+      <input type="number" inputmode="numeric" id="rTo" min="1">
+      <span class="range-sum" id="rangeSum"></span>
+    </div>
+    </div>
+
+    <div style="margin-top: 8px;">
+      <div class="toggle-row">
+        <div class="t-label">Перемешивать варианты</div>
+        <div class="toggle" id="tShuffleOpts" onclick="toggle(this, 'shuffleOpts')"></div>
+      </div>
+      <div class="toggle-row">
+        <div class="t-label">Перемешивать вопросы</div>
+        <div class="toggle" id="tShuffleQs" onclick="toggle(this, 'shuffleQs')"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="startBtn" onclick="start()">Начать по теме</button>
+      <button class="link-btn" id="mistakesBtn" onclick="startMistakes()" style="display:none;">Разбор ошибок</button>
+    </div>
+
+    <div class="exam-block">
+      <div class="exam-head">Экзамен</div>
+      <div class="exam-text">Все темы предмета, вопросы наугад. Ответы покажу в конце.</div>
+      <button class="btn exam" id="examBtn" onclick="openExamSetup()">Пройти экзамен</button>
+    </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div id="quiz" style="display:none;"></div>
+
+</div>
+
+<script>
+let DATA = null;
+let state = null;
+
+const LS_KEY = 'tests_v1';
+const prefs = Object.assign({
+  shuffleOpts: true,
+  shuffleQs: false,
+  mistakes: {},  // { "subject::topicIdx::qIdx": count }
+  stats: { answered: 0, correct: 0 },
+  ranges: {}     // { "subject::topicIdx": [from, to] }, 1-based inclusive
+}, JSON.parse(localStorage.getItem(LS_KEY) || '{}'));
+if (!prefs.ranges) prefs.ranges = {};
+// English was replaced by the official session bank: drop progress tied to the old English topics.
+if (!prefs.enV2) {
+  const old = 'Английский язык';
+  Object.keys(prefs.mistakes || {}).forEach(k => { if (k.startsWith(old + '::')) delete prefs.mistakes[k]; });
+  Object.keys(prefs.ranges).forEach(k => { if (k.startsWith(old + '::')) delete prefs.ranges[k]; });
+  if (prefs.topicSel) delete prefs.topicSel[old];
+  prefs.enV2 = true;
+  localStorage.setItem(LS_KEY, JSON.stringify(prefs));
+}
+
+const BLOCK = 10;
+const MIN_TAIL = 5;
+
+function blocksFor(n) {
+  const out = [];
+  for (let f = 1; f <= n; f += BLOCK) out.push([f, Math.min(n, f + BLOCK - 1)]);
+  if (out.length > 1 && out[out.length - 1][1] - out[out.length - 1][0] + 1 < MIN_TAIL) {
+    const tail = out.pop();
+    out[out.length - 1][1] = tail[1];
+  }
+  return out;
+}
+// Selected question numbers (1-based) of the single chosen topic.
+let picked = new Set();
+
+if (!prefs.topicSel) prefs.topicSel = {}; // { subject: [topicIdx, ...] }
+let sel = [0]; // selected topic indexes of the current subject, in order
+
+function curSubject() { return document.getElementById('subject').value; }
+function curTopic() { return sel[0]; }
+function topicLen() { return DATA[curSubject()][curTopic()].questions.length; }
+function rangeKey() { return `${curSubject()}::${curTopic()}`; }
+
+// [[from, to], ...] <-> Set of numbers
+function toSegments(set) {
+  const nums = [...set].sort((a, b) => a - b), out = [];
+  for (const x of nums) {
+    const last = out[out.length - 1];
+    if (last && x === last[1] + 1) last[1] = x; else out.push([x, x]);
+  }
+  return out;
+}
+function fromSegments(segs, n) {
+  const set = new Set();
+  segs.forEach(([f, t]) => { for (let i = Math.max(1, f); i <= Math.min(n, t); i++) set.add(i); });
+  return set;
+}
+function segText(segs) { return segs.map(([f, t]) => f === t ? `${f}` : `${f}–${t}`).join(', '); }
+
+function loadRange() {
+  const n = topicLen();
+  let saved = prefs.ranges[rangeKey()];
+  if (Array.isArray(saved) && typeof saved[0] === 'number') saved = [saved]; // old [from, to] format
+  picked = Array.isArray(saved) ? fromSegments(saved, n) : fromSegments([[1, n]], n);
+  renderRange();
+  toggleExact(false);
+}
+
+function setPicked(set) {
+  const n = topicLen();
+  picked = set;
+  if (picked.size === n) delete prefs.ranges[rangeKey()];
+  else prefs.ranges[rangeKey()] = toSegments(picked);
+  save();
+  renderRange();
+}
+
+function setRange(from, to) {
+  const n = topicLen();
+  from = Math.max(1, Math.min(n, from | 0 || 1));
+  to = Math.max(1, Math.min(n, to | 0 || n));
+  if (from > to) [from, to] = [to, from];
+  setPicked(fromSegments([[from, to]], n));
+}
+
+// Each block is a plain on/off switch: lit = remove it, dim = add it.
+function tapBlock(b) {
+  const [f, t] = blocksFor(topicLen())[b];
+  const next = new Set(picked);
+  let full = true;
+  for (let i = f; i <= t; i++) if (!next.has(i)) { full = false; break; }
+  for (let i = f; i <= t; i++) full ? next.delete(i) : next.add(i);
+  setPicked(next);
+}
+
+function toggleExact(force) {
+  const box = document.getElementById('rangeExact');
+  const open = typeof force === 'boolean' ? force : box.hidden;
+  box.hidden = !open;
+  document.getElementById('rangeMore').classList.toggle('open', open);
+}
+
+function renderRange() {
+  const n = topicLen();
+  const k = picked.size;
+  const all = k === n;
+  const segs = toSegments(picked);
+  document.getElementById('blocks').innerHTML = blocksFor(n).map(([bFrom, bTo], b) => {
+    let on = true;
+    for (let i = bFrom; i <= bTo; i++) if (!picked.has(i)) { on = false; break; }
+    return `<button class="block${on ? ' on' : ''}" onclick="tapBlock(${b})">${bFrom}–${bTo}</button>`;
+  }).join('');
+  const fromEl = document.getElementById('rFrom'), toEl = document.getElementById('rTo');
+  fromEl.max = toEl.max = n;
+  const one = segs.length === 1;
+  if (document.activeElement !== fromEl) fromEl.value = one ? segs[0][0] : '';
+  if (document.activeElement !== toEl) toEl.value = one ? segs[0][1] : '';
+  document.getElementById('rangeSum').textContent = all ? `все ${n}` : `${k} из ${n}`;
+  document.getElementById('rangeAll').disabled = all;
+  document.getElementById('rangeNone').disabled = k === 0;
+  const btn = document.getElementById('startBtn');
+  btn.disabled = k === 0;
+  renderExamBtn();
+  btn.textContent = k === 0 ? 'Выбери хотя бы один блок'
+    : all ? `Начать по теме · ${n}`
+    : segs.length === 1 ? `Начать: вопросы ${segText(segs)}`
+    : `Начать: ${segText(segs)} · ${k}`;
+}
+
+function save() { localStorage.setItem(LS_KEY, JSON.stringify(prefs)); }
+
+function toggle(el, key) {
+  prefs[key] = !prefs[key];
+  el.classList.toggle('on', prefs[key]);
+  save();
+}
+
+// Mistakes of the current subject only: keys look like "subject::topic::question".
+function subjectMistakes() {
+  const s = curSubject();
+  return Object.keys(prefs.mistakes).filter(k => k.startsWith(s + '::') && (() => {
+    const [, t, i] = k.split('::');
+    return !!DATA[s]?.[+t]?.questions?.[+i];
+  })());
+}
+
+function renderStats() {
+  const el = document.getElementById('stats');
+  const mistakesCount = DATA ? subjectMistakes().length : 0;
+  el.innerHTML = `
+    <div class="stat"><div class="num">${prefs.stats.answered}</div><div class="lab">Отвечено</div></div>
+    <div class="stat"><div class="num">${mistakesCount}</div><div class="lab">Ошибок в предмете</div></div>
+  `;
+  const mb = document.getElementById('mistakesBtn');
+  mb.style.display = mistakesCount ? 'block' : 'none';
+  mb.textContent = `Разбор ошибок · ${mistakesCount}`;
+}
+
+fetch('data.json').then(r => r.json()).then(d => {
+  DATA = d;
+  const subjSel = document.getElementById('subject');
+  Object.keys(DATA).forEach(s => {
+    const o = document.createElement('option');
+    o.value = s; o.textContent = s;
+    subjSel.appendChild(o);
+  });
+  // Reopen on the subject used last time.
+  if (prefs.subject && DATA[prefs.subject]) subjSel.value = prefs.subject;
+  subjSel.addEventListener('change', () => { prefs.subject = subjSel.value; save(); fillTopics(); });
+  const commitInputs = () => setRange(+document.getElementById('rFrom').value, +document.getElementById('rTo').value);
+  ['rFrom', 'rTo'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('change', commitInputs);
+    el.addEventListener('blur', commitInputs);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
+  });
+  document.getElementById('tShuffleOpts').classList.toggle('on', prefs.shuffleOpts);
+  document.getElementById('tShuffleQs').classList.toggle('on', prefs.shuffleQs);
+  fillTopics();
+  renderStats();
+});
+
+const CHECK_SVG = '<svg viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5l3 3 6-7" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function fillTopics() {
+  const s = curSubject();
+  const n = DATA[s].length;
+  const saved = prefs.topicSel[s];
+  sel = Array.isArray(saved) ? saved.filter(i => i >= 0 && i < n) : [0];
+  renderTopics();
+  renderStats();
+}
+
+function setTopics(list) {
+  sel = list.slice().sort((a, b) => a - b);
+  prefs.topicSel[curSubject()] = sel.slice();
+  save();
+  renderTopics();
+}
+
+// Tap toggles a topic. Any topic can be unchecked, including the last one.
+function tapTopic(i) {
+  if (sel.includes(i)) {
+    setTopics(sel.filter(x => x !== i));
+  } else {
+    setTopics(sel.concat(i));
+  }
+}
+
+function toggleAllTopics() {
+  const n = DATA[curSubject()].length;
+  setTopics(sel.length === n ? [] : [...Array(n).keys()]);
+}
+
+function temy(n) { return n >= 5 ? `${n} тем` : `${n} темы`; }
+
+function voprosov(n) {
+  const m10 = n % 10, m100 = n % 100;
+  const w = m10 === 1 && m100 !== 11 ? 'вопрос' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'вопроса' : 'вопросов';
+  return `${n} ${w}`;
+}
+
+function selectedCount() {
+  const s = curSubject();
+  return sel.reduce((sum, i) => sum + DATA[s][i].questions.length, 0);
+}
+
+function renderTopics() {
+  const s = curSubject();
+  document.getElementById('topics').innerHTML = DATA[s].map((t, i) => `
+    <button class="topic${sel.includes(i) ? ' on' : ''}" onclick="tapTopic(${i})">
+      <span class="box">${CHECK_SVG}</span>
+      <span class="name">${escapeHtml(t.name)}</span>
+      <span class="cnt">${t.questions.length}</span>
+    </button>`).join('');
+  const multi = sel.length > 1;
+  const btn = document.getElementById('startBtn');
+  btn.disabled = sel.length === 0;
+  document.getElementById('topicsSum').textContent = multi ? `выбрано: ${temy(sel.length)}` : '';
+  const allBtn = document.getElementById('topicsAll');
+  allBtn.textContent = sel.length === DATA[s].length ? 'Снять все' : 'Все';
+  allBtn.style.display = DATA[s].length > 1 ? '' : 'none';
+  document.getElementById('rangeBox').style.display = sel.length === 1 ? '' : 'none';
+  if (sel.length === 0) {
+    btn.textContent = 'Отметь хотя бы одну тему';
+  } else if (multi) {
+    btn.textContent = `Начать: ${temy(sel.length)} · ${voprosov(selectedCount())}`;
+  } else {
+    loadRange();
+  }
+  renderExamBtn();
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function prepare(questions, meta) {
+  // meta is an array of refs for mistake tracking: { s, t, i }
+  let pairs = questions.map((q, idx) => ({ q, ref: meta[idx] }));
+  if (prefs.shuffleQs) pairs = shuffle(pairs);
+  return pairs.map(({ q, ref }) => {
+    if (prefs.shuffleOpts) {
+      const indexed = q.options.map((opt, i) => ({ opt, correct: i === q.correct }));
+      const sh = shuffle(indexed);
+      return {
+        q: q.q, options: sh.map(x => x.opt),
+        correct: sh.findIndex(x => x.correct), ref, num: q.num, ex: q.ex
+      };
+    }
+    return { q: q.q, options: q.options.slice(), correct: q.correct, ref, num: q.num, ex: q.ex };
+  });
+}
+
+function start() {
+  const s = curSubject();
+  if (!sel.length) return;
+  if (sel.length > 1) {
+    const qs = [], meta = [];
+    sel.forEach(ti => DATA[s][ti].questions.forEach((q, i) => {
+      qs.push(Object.assign({ num: i + 1 }, q));
+      meta.push({ s, t: ti, i });
+    }));
+    beginQuiz(`${s} · ${temy(sel.length)}`, prepare(qs, meta));
+    return;
+  }
+  const ti = sel[0];
+  const topic = DATA[s][ti];
+  if (!picked.size) return;
+  const nums = [...picked].sort((a, b) => a - b);
+  const qs = [], meta = [];
+  nums.forEach(num => {
+    qs.push(Object.assign({ num }, topic.questions[num - 1]));
+    meta.push({ s, t: ti, i: num - 1 });
+  });
+  const n = topic.questions.length;
+  const last = nums[nums.length - 1];
+  const label = nums.length === n ? topic.name : `${topic.name} · ${segText(toSegments(picked))}`;
+  beginQuiz(label, prepare(qs, meta), last < n ? { s, ti, from: last + 1, to: Math.min(n, last + nums.length) } : null);
+}
+
+function startNext() {
+  const nx = state.next;
+  document.getElementById('subject').value = nx.s;
+  fillTopics();
+  setTopics([nx.ti]);
+  setRange(nx.from, nx.to);
+  start();
+}
+
+const EXAM_N = 25;
+// Wheel values: up to every question of the subject; step 1 for small pools, step 5 otherwise.
+function examValues(pool) {
+  const max = pool;
+  const step = max <= 30 ? 1 : 5;
+  const out = [];
+  for (let v = step; v < max; v += step) out.push(v);
+  out.push(max);
+  return out;
+}
+
+function examCount(pool) {
+  const vals = examValues(pool);
+  const top = vals[vals.length - 1];
+  const want = prefs.examN === 'all' ? top : (prefs.examN || EXAM_N);
+  if (want >= top) return top;
+  return vals.reduce((best, v) => Math.abs(v - want) < Math.abs(best - want) ? v : best, vals[0]);
+}
+
+const WHEEL_ROW = 48;
+let examPool = 0;
+
+// Exam setup: only "how many questions", picked on an iOS-style wheel.
+function openExamSetup() {
+  const pool = subjectPool().qs.length;
+  if (!pool) return;
+  examPool = pool;
+  const vals = examValues(pool);
+  const cur = examCount(pool);
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('homeBtn').style.display = 'inline-flex';
+  window.scrollTo(0, 0);
+  document.getElementById('quiz').innerHTML = `
+    <div class="qcard exam-setup">
+      <div class="es-title">Экзамен</div>
+      <div class="es-sub">${escapeHtml(curSubject())} · все темы · ${voprosov(pool)}</div>
+      <div class="wheel-wrap">
+        <div class="wheel-band"></div>
+        <div class="wheel" id="wheel">
+          ${vals.map(v => `<div class="wheel-item" data-v="${v}">${v}</div>`).join('')}
+        </div>
+      </div>
+      <button class="btn exam" id="examGo" onclick="startExam()"></button>
+    </div>`;
+  const wheel = document.getElementById('wheel');
+  wheel.scrollTop = vals.indexOf(cur) * WHEEL_ROW;
+  wheelSync();
+  let t = null;
+  wheel.addEventListener('scroll', () => { wheelSync(); clearTimeout(t); t = setTimeout(wheelCommit, 120); });
+  wheel.querySelectorAll('.wheel-item').forEach((el, i) =>
+    el.addEventListener('click', () => wheel.scrollTo({ top: i * WHEEL_ROW, behavior: 'smooth' })));
+}
+
+function wheelIndex() {
+  const wheel = document.getElementById('wheel');
+  const n = wheel.children.length;
+  return Math.max(0, Math.min(n - 1, Math.round(wheel.scrollTop / WHEEL_ROW)));
+}
+
+function wheelSync() {
+  const wheel = document.getElementById('wheel');
+  if (!wheel) return;
+  const i = wheelIndex();
+  [...wheel.children].forEach((el, k) => el.classList.toggle('on', k === i));
+  const v = +wheel.children[i].dataset.v;
+  document.getElementById('examGo').textContent = `Начать экзамен · ${voprosov(v)}`;
+}
+
+function wheelCommit() {
+  const wheel = document.getElementById('wheel');
+  if (!wheel) return;
+  const v = +wheel.children[wheelIndex()].dataset.v;
+  prefs.examN = v;
+  save();
+}
+
+// Questions the current selection covers: several topics, or the picked blocks of one topic.
+function selectedPool() {
+  const s = curSubject(), qs = [], meta = [];
+  if (sel.length === 1) {
+    const ti = sel[0];
+    [...picked].sort((a, b) => a - b).forEach(num => {
+      qs.push(Object.assign({ num }, DATA[s][ti].questions[num - 1]));
+      meta.push({ s, t: ti, i: num - 1 });
+    });
+  } else {
+    sel.forEach(ti => DATA[s][ti].questions.forEach((q, i) => {
+      qs.push(Object.assign({ num: i + 1 }, q));
+      meta.push({ s, t: ti, i });
+    }));
+  }
+  return { qs, meta };
+}
+
+// The exam always covers every topic of the current subject, whatever is checked.
+function subjectPool() {
+  const s = curSubject(), qs = [], meta = [];
+  DATA[s].forEach((t, ti) => t.questions.forEach((q, i) => {
+    qs.push(Object.assign({ num: i + 1 }, q));
+    meta.push({ s, t: ti, i });
+  }));
+  return { qs, meta };
+}
+
+function renderExamBtn() {
+  const b = document.getElementById('examBtn');
+  if (!b || !DATA) return;
+  b.disabled = false;
+  b.textContent = 'Пройти экзамен';
+}
+
+// Exam: random questions, options always shuffled, no feedback until the end.
+function startExam() {
+  const { qs, meta } = subjectPool();
+  if (!qs.length) return;
+  const wheel = document.getElementById('wheel');
+  if (wheel) wheelCommit();
+  const order = shuffle([...qs.keys()]).slice(0, examCount(qs.length));
+  const questions = order.map(k => {
+    const q = qs[k];
+    const sh = shuffle(q.options.map((opt, i) => ({ opt, correct: i === q.correct })));
+    return { q: q.q, options: sh.map(x => x.opt), correct: sh.findIndex(x => x.correct), ref: meta[k], num: q.num };
+  });
+  beginQuiz(`Экзамен · ${curSubject()}`, questions);
+  state.exam = true;
+  state.answers = [];
+  render();
+}
+
+// ---- Exam, driving-test style: numbered strip on top, free navigation, finish any time.
+function renderExam() {
+  const el = document.getElementById('quiz');
+  const { questions, idx, answers } = state;
+  const n = questions.length;
+  const q = questions[idx];
+  const left = questions.reduce((c, _, k) => c + (answers[k] === undefined ? 1 : 0), 0);
+  el.innerHTML = `
+    <div class="qcard is-exam">
+      <div class="qmeta">
+        <span>Вопрос ${idx + 1} из ${n}</span>
+        <span class="exam-tag">Экзамен</span>
+      </div>
+      <div class="exam-nav" id="examNav">
+        ${questions.map((_, k) => `<button class="nav-n${answers[k] !== undefined ? ' done' : ''}${k === idx ? ' cur' : ''}" onclick="examGo(${k})">${k + 1}</button>`).join('')}
+      </div>
+      <div class="qtext">${escapeHtml(q.q)}</div>
+      <div class="opts">
+        ${q.options.map((opt, i) => `
+          <button class="opt${answers[idx] === i ? ' chosen' : ''}" onclick="examPick(${i})">
+            <span class="letter">${String.fromCharCode(65 + i)}</span>
+            <span>${escapeHtml(opt)}</span>
+          </button>`).join('')}
+      </div>
+      <div class="exam-step">
+        <button class="btn" onclick="examGo(${idx - 1})" ${idx === 0 ? 'disabled' : ''}>← Назад</button>
+        <button class="btn" onclick="examGo(${idx + 1})" ${idx === n - 1 ? 'disabled' : ''}>Дальше →</button>
+      </div>
+      <button class="btn exam exam-finish" onclick="finishExam()">Завершить экзамен${left ? ` · без ответа ${left}` : ''}</button>
+    </div>`;
+  const cur = el.querySelector('.nav-n.cur');
+  const nav = document.getElementById('examNav');
+  if (cur && nav) nav.scrollLeft = cur.offsetLeft - nav.clientWidth / 2 + cur.offsetWidth / 2;
+}
+
+function examGo(k) {
+  if (k < 0 || k >= state.questions.length) return;
+  state.idx = k;
+  renderExam();
+}
+
+function examPick(i) {
+  const at = state.idx;
+  const first = state.answers[at] === undefined;
+  state.answers[at] = i;
+  renderExam();
+  // First answer moves on after a short beat; changing an earlier answer keeps you on that question.
+  if (first && at < state.questions.length - 1) setTimeout(() => { if (state.exam && !state.finished && state.idx === at) examGo(at + 1); }, 280);
+}
+
+function finishExam() {
+  const { questions, answers } = state;
+  let correct = 0, answered = 0;
+  questions.forEach((q, k) => {
+    const key = `${q.ref.s}::${q.ref.t}::${q.ref.i}`;
+    if (answers[k] !== undefined) answered++;
+    if (answers[k] === q.correct) { correct++; delete prefs.mistakes[key]; }
+    else prefs.mistakes[key] = (prefs.mistakes[key] || 0) + 1;
+  });
+  prefs.stats.answered += answered;
+  prefs.stats.correct += correct;
+  save();
+  state.correct = correct;
+  state.answered = answered;
+  state.finished = true;
+  state.idx = questions.length;
+  window.scrollTo(0, 0);
+  render();
+}
+
+function startMistakes() {
+  const qs = [];
+  const meta = [];
+  subjectMistakes().forEach(k => {
+    const [s, t, i] = k.split('::');
+    qs.push(Object.assign({ num: +i + 1 }, DATA[s][+t].questions[+i]));
+    meta.push({ s, t: +t, i: +i });
+  });
+  if (!qs.length) return;
+  beginQuiz(`Разбор ошибок · ${curSubject()} · ${qs.length}`, prepare(qs, meta));
+}
+
+function beginQuiz(title, questions, next) {
+  state = { title, questions, idx: 0, correct: 0, answered: 0, next: next || null };
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('homeBtn').style.display = 'inline-flex';
+  window.scrollTo(0, 0);
+  render();
+}
+
+function goHome() {
+  document.getElementById('setup').style.display = 'block';
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('homeBtn').style.display = 'none';
+  renderStats();
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  const el = document.getElementById('quiz');
+  const { title, questions, idx, correct, answered } = state;
+  if (state.exam && !state.finished) { renderExam(); return; }
+  if (idx >= questions.length && state.exam) {
+    const pct = Math.round(correct / questions.length * 100);
+    const L = i => String.fromCharCode(65 + i);
+    const wrong = questions.map((q, k) => ({ q, a: state.answers[k] })).filter(x => x.a !== x.q.correct);
+    el.innerHTML = `
+      <div class="qcard result">
+        <div class="score">${pct}%</div>
+        <div class="sub">Экзамен: правильно ${correct} из ${questions.length}</div>
+        ${wrong.length ? `<div class="review">
+          <div class="review-h">Ошибки · ${wrong.length}</div>
+          ${wrong.map(({ q, a }) => `<div class="review-item">
+            <div class="rq">${escapeHtml(q.q)}</div>
+            <div class="ra">${a === undefined ? 'Нет ответа' : `Твой ответ: ${L(a)}) ${escapeHtml(q.options[a])}`}</div>
+            <div class="rc">Правильно: ${L(q.correct)}) ${escapeHtml(q.options[q.correct])}</div>
+          </div>`).join('')}
+        </div>` : ''}
+        <div class="actions" style="margin-top: 28px;">
+          <button class="btn exam" onclick="openExamSetup()">Ещё экзамен</button>
+          <button class="btn" onclick="goHome()">В меню</button>
+        </div>
+      </div>`;
+    return;
+  }
+  if (idx >= questions.length) {
+    const pct = Math.round(correct / questions.length * 100);
+    el.innerHTML = `
+      <div class="qcard result">
+        <div class="score">${pct}%</div>
+        <div class="sub">Правильно ${correct} из ${questions.length}</div>
+        <div class="actions" style="margin-top: 32px;">
+          ${state.next ? `<button class="btn primary" onclick="startNext()">Дальше: вопросы ${state.next.from}–${state.next.to} →</button>` : ''}
+          <button class="btn${state.next ? '' : ' primary'}" onclick="goHome()">В меню</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const q = questions[idx];
+  el.innerHTML = `
+    <div class="qcard${state.exam ? ' is-exam' : ''}">
+      <div class="qmeta">
+        <span class="chip">${idx + 1} / ${questions.length}${q.num ? ` · №${q.num}` : ''}</span>
+        ${state.exam ? '<span class="exam-tag">Экзамен</span>' : `<span>${correct}/${answered} ✓</span>`}
+      </div>
+      <div class="bar"><div style="width:${idx / questions.length * 100}%"></div></div>
+      ${state.exam ? '' : '<button class="copy-btn" id="copyBtn" onclick="copyForChat()">Копировать для ChatGPT</button>'}
+      <div class="qtext">${escapeHtml(q.q)}</div>
+      <div class="opts" id="opts">
+        ${q.options.map((opt, i) => `
+          <button class="opt" data-i="${i}" onclick="pick(${i})">
+            <span class="letter">${String.fromCharCode(65 + i)}</span>
+            <span>${escapeHtml(opt)}</span>
+          </button>`).join('')}
+      </div>
+      <div class="next-wrap" id="nextWrap">
+        ${q.ex && !state.exam ? `<div class="explain"><div class="explain-h">Почему так</div>${escapeHtml(q.ex)}</div>` : ''}
+        <button class="btn primary" onclick="next()">Дальше →</button>
+      </div>
+    </div>`;
+}
+
+function pick(i) {
+  const q = state.questions[state.idx];
+  document.querySelectorAll('#opts .opt').forEach(b => {
+    const bi = +b.dataset.i;
+    b.disabled = true;
+    if (state.exam) { if (bi === i) b.classList.add('chosen'); return; }
+    if (bi === q.correct) b.classList.add('correct');
+    else if (bi === i) b.classList.add('wrong');
+  });
+  if (state.exam) state.answers[state.idx] = i;
+  state.picked = true;
+  state.pickedIdx = i;
+  state.answered++;
+  prefs.stats.answered++;
+  const key = `${q.ref.s}::${q.ref.t}::${q.ref.i}`;
+  if (i === q.correct) {
+    state.correct++;
+    prefs.stats.correct++;
+    delete prefs.mistakes[key];
+  } else {
+    prefs.mistakes[key] = (prefs.mistakes[key] || 0) + 1;
+  }
+  save();
+  document.getElementById('nextWrap').classList.add('show');
+}
+
+// Plain text of the current question for pasting into a chat:
+// whitespace collapsed, one option per line, the key answer only after answering.
+function questionText() {
+  const q = state.questions[state.idx];
+  const clean = t => String(t).replace(/\s+/g, ' ').trim();
+  const L = i => String.fromCharCode(65 + i);
+  const lines = [clean(q.q), '', ...q.options.map((o, i) => `${L(i)}) ${clean(o)}`)];
+  if (state.picked) {
+    const mine = state.pickedIdx, ok = mine === q.correct;
+    lines.push('', `Мой ответ: ${L(mine)}) ${clean(q.options[mine])} — ${ok ? 'правильно' : 'неправильно'}`);
+    if (!ok) lines.push(`Правильный ответ: ${L(q.correct)}) ${clean(q.options[q.correct])}`);
+  }
+  return lines.join('\n');
+}
+
+function copyForChat() {
+  const text = questionText();
+  const done = () => {
+    const b = document.getElementById('copyBtn');
+    if (!b) return;
+    b.textContent = 'Скопировано';
+    b.classList.add('done');
+    setTimeout(() => { b.textContent = 'Копировать для ChatGPT'; b.classList.remove('done'); }, 1500);
+  };
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } finally { ta.remove(); }
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+
+function next() {
+  state.picked = false;
+  state.idx++;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+</script>
+</body>
+</html>
