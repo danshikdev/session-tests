@@ -270,7 +270,38 @@
     background: #fff1e6; color: #b4531a;
     font-size: 13px; font-weight: 600;
   }
-  .banya-line { margin-top: 10px; font-size: 15px; color: #b4531a; font-weight: 600; }
+  .meme-wrap {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, .55);
+    animation: memeFade .2s ease;
+  }
+  .meme {
+    width: 100%; max-width: 360px;
+    padding: 22px 20px 20px;
+    border-radius: 22px;
+    background: var(--card); color: var(--text);
+    text-align: center;
+    animation: memePop .25s cubic-bezier(.2, 1.4, .4, 1);
+  }
+  .meme-score { font-size: 40px; font-weight: 800; line-height: 1; }
+  .meme-of { margin: 6px 0 14px; color: var(--muted); font-size: 15px; }
+  .meme-pic { position: relative; border-radius: 14px; overflow: hidden; }
+  .meme-pic img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .meme-cap {
+    position: absolute; left: 0; right: 0; bottom: 10px;
+    padding: 0 10px;
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 34px; line-height: 1.05;
+    text-transform: uppercase; color: #fff;
+    -webkit-text-stroke: 1.5px #000;
+    text-shadow: 0 2px 0 #000, 0 0 6px rgba(0,0,0,.6);
+  }
+  .meme-sub { margin: 14px 0 0; font-size: 16px; font-weight: 600; color: #b4531a; }
+  .meme .btn { margin-top: 16px; width: 100%; }
+  @keyframes memeFade { from { opacity: 0; } }
+  @keyframes memePop { from { transform: scale(.85); opacity: 0; } }
   .bar {
     height: 6px; background: var(--card-2);
     border-radius: 3px; overflow: hidden;
@@ -1170,6 +1201,7 @@ function render() {
           <button class="btn" onclick="goHome()">В меню</button>
         </div>
       </div>`;
+    showMeme(pct, correct, questions.length);
     return;
   }
   if (idx >= questions.length) {
@@ -1178,12 +1210,12 @@ function render() {
       <div class="qcard result">
         <div class="score">${pct}%</div>
         <div class="sub">Правильно ${correct} из ${questions.length}</div>
-        ${banyaLine()}
         <div class="actions" style="margin-top: 32px;">
           ${state.next ? `<button class="btn primary" onclick="startNext()">Дальше: вопросы ${state.next.from}–${state.next.to} →</button>` : ''}
           <button class="btn${state.next ? '' : ' primary'}" onclick="goHome()">В меню</button>
         </div>
       </div>`;
+    showMeme(pct, correct, questions.length);
     return;
   }
   const q = questions[idx];
@@ -1264,16 +1296,31 @@ function banyaChip() {
   const w = d % 10 === 1 && d % 100 !== 11 ? 'день' : [2, 3, 4].includes(d % 10) && ![12, 13, 14].includes(d % 100) ? 'дня' : 'дней';
   return `<span class="banya">До бани ${d} ${w}</span>`;
 }
-const BANYA_LINES = [
-  'Сдал сессию — заслужил баню. 9 января, не забудь веник.',
-  'Ошибки смоем в бане 9 января.',
-  'Каждый правильный ответ приближает баню.',
-  'Сейчас потеем над сессией, 9 января — в бане.',
-  'Готовь полотенце: 9 января баня.'
+// Meme popup after a test: picture and caption depend on the score.
+const MEMES = [
+  { min: 95, img: 'm5', cap: 'Легенда', sub: 'Тебе первый пар 9 января.' },
+  { min: 80, img: 'm4', cap: 'Красавчик', sub: 'Пар заслужен. Ждём 9 января.' },
+  { min: 60, img: 'm3', cap: 'Уже неплохо', sub: 'Ещё чуть-чуть, и веник твой.' },
+  { min: 40, img: 'm2', cap: 'Ну такое...', sub: 'Половину знаешь, вторую смоем в бане.' },
+  { min: 0, img: 'm1', cap: 'Ну ты пытался', sub: 'До бани ещё успеешь повторить.' }
 ];
-function banyaLine() {
-  if (banyaDays() < 0) return '';
-  return `<div class="banya-line">${BANYA_LINES[Math.floor(Math.random() * BANYA_LINES.length)]}</div>`;
+function showMeme(pct, correct, total) {
+  const m = MEMES.find(x => pct >= x.min);
+  const box = document.createElement('div');
+  box.className = 'meme-wrap';
+  box.innerHTML = `
+    <div class="meme">
+      <div class="meme-score">${pct}%</div>
+      <div class="meme-of">${correct} из ${total}</div>
+      <div class="meme-pic">
+        <img src="memes/${m.img}.jpg" alt="">
+        <div class="meme-cap">${m.cap}</div>
+      </div>
+      ${banyaDays() >= 0 ? `<div class="meme-sub">${m.sub}</div>` : ''}
+      <button class="btn primary" onclick="this.closest('.meme-wrap').remove()">Ок</button>
+    </div>`;
+  box.addEventListener('click', e => { if (e.target === box) box.remove(); });
+  document.body.appendChild(box);
 }
 
 function copyForChat() {
