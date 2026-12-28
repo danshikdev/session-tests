@@ -5,7 +5,8 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / 'data.json'
 EXPECTED = {'Социология': 125, 'Философия': 250, 'Казахский язык': 175, 'Психология': 100,
-            'Английский язык': 150, 'ИКТ': 100, 'Политология': 101}
+            'Английский язык': 150, 'ИКТ': 100, 'Политология': 101,
+            'Программирование No Code / Low Code': 141}
 
 d = json.loads(DATA.read_text(encoding='utf-8'))
 bad = []
