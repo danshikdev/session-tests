@@ -590,16 +590,20 @@
 
   /* Banya variant B: wooden plaque card, thermometer progress, wooden token. */
   body.theme-banya {
-    --wood:
-      repeating-linear-gradient(91deg, rgba(120, 70, 30, .07) 0 1px, transparent 1px 5px, rgba(120, 70, 30, .05) 5px 6px, transparent 6px 13px),
-      linear-gradient(90deg, #dcb47f, #e6c393 30%, #d8ae78 55%, #e4c08e 80%, #d9b07b);
+    --wood: linear-gradient(rgba(206, 140, 70, .24), rgba(206, 140, 70, .24)), url(memes/wood.jpg) center / 320px;
+    --wood-dark: linear-gradient(rgba(170, 98, 40, .38), rgba(170, 98, 40, .38)), url(memes/wood.jpg) center / 200px;
   }
   body.theme-banya :is(.card, .qcard) {
-    border: 10px solid transparent;
+    border: 12px solid transparent;
+    border-radius: 26px;
     background:
-      linear-gradient(rgba(253, 246, 236, .96), rgba(250, 240, 226, .96)) padding-box,
+      linear-gradient(#fdf8f1, #fbf4ea) padding-box,
       var(--wood) border-box;
-    box-shadow: 0 0 0 1px rgba(120, 72, 36, .35), inset 0 0 0 1px rgba(120, 72, 36, .25), 0 22px 50px -18px rgba(30, 12, 2, .65);
+    box-shadow:
+      0 0 0 1px rgba(110, 64, 28, .55),
+      inset 0 0 0 1px rgba(150, 95, 50, .35),
+      inset 0 2px 6px rgba(120, 70, 30, .12),
+      0 24px 50px -18px rgba(30, 12, 2, .7);
   }
   body.theme-banya .qcard.is-exam { border-color: transparent; }
   body.theme-banya .qmeta .chip { background: none; border: 0; padding: 0; }
@@ -616,7 +620,7 @@
     background: linear-gradient(90deg, #c8541a, #e8893a);
   }
   body.theme-banya .tools .banya {
-    background: var(--wood); color: #4a2a12;
+    background: var(--wood-dark); color: #3d220e;
     border: 1px solid rgba(120, 72, 36, .45);
     border-radius: 8px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 4px rgba(60, 30, 10, .25);
@@ -629,6 +633,22 @@
   body.theme-banya #themeBtn, body.theme-banya #homeBtn {
     background: rgba(60, 32, 16, .5); color: #fff4ea;
     border: 1px solid rgba(255, 236, 214, .55);
+  }
+  body.theme-banya #homeBtn {
+    background: var(--wood); color: #3d220e;
+    border: 1px solid rgba(110, 64, 28, .55);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 10px rgba(30, 12, 2, .35);
+  }
+
+  body.theme-banya .opt:not(.correct):not(.wrong):not(.chosen) {
+    background: #f9f2e8; border-color: #eadccb;
+  }
+  body.theme-banya .opt:not(.correct):not(.wrong):not(.chosen):hover { border-color: #d9c2a6; }
+  body.theme-banya .bar {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 99px, rgba(140, 88, 50, .55) 99px 100px) 0 50% / 100% 10px no-repeat,
+      repeating-linear-gradient(90deg, transparent 0 19px, rgba(140, 88, 50, .35) 19px 20px) 0 50% / 100% 6px no-repeat,
+      #f6ead9;
   }
 
   /* Answer reactions */
