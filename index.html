@@ -262,6 +262,15 @@
   }
   .copy-btn:hover { color: var(--text); border-color: var(--muted); }
   .copy-btn.done { color: var(--ok); border-color: var(--ok); }
+  .tools { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+  .banya {
+    margin: 2px 0 10px auto;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #fff1e6; color: #b4531a;
+    font-size: 13px; font-weight: 600;
+  }
+  .banya-line { margin-top: 10px; font-size: 15px; color: #b4531a; font-weight: 600; }
   .bar {
     height: 6px; background: var(--card-2);
     border-radius: 3px; overflow: hidden;
@@ -1169,6 +1178,7 @@ function render() {
       <div class="qcard result">
         <div class="score">${pct}%</div>
         <div class="sub">Правильно ${correct} из ${questions.length}</div>
+        ${banyaLine()}
         <div class="actions" style="margin-top: 32px;">
           ${state.next ? `<button class="btn primary" onclick="startNext()">Дальше: вопросы ${state.next.from}–${state.next.to} →</button>` : ''}
           <button class="btn${state.next ? '' : ' primary'}" onclick="goHome()">В меню</button>
@@ -1184,7 +1194,7 @@ function render() {
         ${state.exam ? '<span class="exam-tag">Экзамен</span>' : `<span>${correct}/${answered} ✓</span>`}
       </div>
       <div class="bar"><div style="width:${idx / questions.length * 100}%"></div></div>
-      ${state.exam ? '' : '<button class="copy-btn" id="copyBtn" onclick="copyForChat()">Копировать для ChatGPT</button>'}
+      <div class="tools">${state.exam ? '' : '<button class="copy-btn" id="copyBtn" onclick="copyForChat()">Копировать для ChatGPT</button>'}${banyaChip()}</div>
       <div class="qtext">${escapeHtml(q.q)}</div>
       <div class="opts" id="opts">
         ${q.options.map((opt, i) => `
@@ -1239,6 +1249,31 @@ function questionText() {
     if (!ok) lines.push(`Правильный ответ: ${L(q.correct)}) ${clean(q.options[q.correct])}`);
   }
   return lines.join('\n');
+}
+
+// Group joke: countdown to the banya on 9 January 2027. Disappears by itself after that day.
+const BANYA = new Date(2027, 0, 9);
+function banyaDays() {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((BANYA - t) / 86400000);
+}
+function banyaChip() {
+  const d = banyaDays();
+  if (d < 0) return '';
+  if (d === 0) return '<span class="banya">Сегодня баня!</span>';
+  const w = d % 10 === 1 && d % 100 !== 11 ? 'день' : [2, 3, 4].includes(d % 10) && ![12, 13, 14].includes(d % 100) ? 'дня' : 'дней';
+  return `<span class="banya">До бани ${d} ${w}</span>`;
+}
+const BANYA_LINES = [
+  'Сдал сессию — заслужил баню. 9 января, не забудь веник.',
+  'Ошибки смоем в бане 9 января.',
+  'Каждый правильный ответ приближает баню.',
+  'Сейчас потеем над сессией, 9 января — в бане.',
+  'Готовь полотенце: 9 января баня.'
+];
+function banyaLine() {
+  if (banyaDays() < 0) return '';
+  return `<div class="banya-line">${BANYA_LINES[Math.floor(Math.random() * BANYA_LINES.length)]}</div>`;
 }
 
 function copyForChat() {
