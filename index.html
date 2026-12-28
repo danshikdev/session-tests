@@ -575,13 +575,54 @@
   body.theme-banya .btn.primary { box-shadow: 0 8px 24px -8px rgba(210, 98, 28, .6); }
   body.theme-banya .bar { background: rgba(160, 100, 60, .18); }
   body.theme-banya .toggle:not(.on) { background: rgba(125, 80, 50, .35); }
-  body.theme-banya .opt .letter { background: rgba(255, 250, 244, .85); }
+  body.theme-banya .opt:not(.correct):not(.wrong):not(.chosen) .letter { background: rgba(255, 250, 244, .85); }
   .tools { flex-wrap: wrap; gap: 6px; }
   .tools .banya { padding: 6px 10px; }
   .tools .banya, .tools .copy-btn { white-space: nowrap; }
   header h1 svg { display: none; }
   body.theme-banya header h1 svg { display: inline; }
   .head-r { display: flex; gap: 8px; }
+
+  /* Answer reactions */
+  @keyframes rShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px) rotate(-.6deg); } 40% { transform: translateX(6px) rotate(.5deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+  @keyframes rGlow { 0% { box-shadow: 0 0 0 0 rgba(52, 199, 89, .55); } 100% { box-shadow: 0 0 0 14px rgba(52, 199, 89, 0); } }
+  .opt.r-shake { animation: rShake .45s ease; }
+  .opt.r-glow { animation: rGlow .9s ease-out; }
+  .react {
+    position: fixed; z-index: 40;
+    left: 50%; top: calc(env(safe-area-inset-top) + 76px);
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 10px;
+    max-width: min(92vw, 420px);
+    padding: 8px 16px 8px 8px;
+    border-radius: 16px;
+    background: rgba(48, 26, 12, .92); color: #fff4ea;
+    font-size: 15px; font-weight: 600; line-height: 1.3;
+    box-shadow: 0 12px 30px -10px rgba(20, 8, 0, .6);
+    pointer-events: none;
+    animation: rIn .25s ease-out;
+    overflow: visible;
+  }
+  .react:not(:has(img)) { padding-left: 16px; }
+  .react.is-ok { background: rgba(28, 92, 50, .92); }
+  .react img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+  .react.out { opacity: 0; transform: translateX(-50%) translateY(-8px); transition: opacity .3s, transform .3s; }
+  @keyframes rIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(.96); } }
+  .react .puff {
+    position: absolute; bottom: -6px; width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 248, 240, .7), transparent);
+    filter: blur(3px);
+    animation: rPuff 1.4s ease-out forwards;
+  }
+  .react .puff:nth-of-type(1) { left: 15%; }
+  .react .puff:nth-of-type(2) { left: 48%; animation-delay: .15s; }
+  .react .puff:nth-of-type(3) { left: 78%; animation-delay: .3s; }
+  @keyframes rPuff { from { transform: translateY(0) scale(.6); opacity: .9; } to { transform: translateY(-46px) scale(1.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .opt.r-shake, .opt.r-glow, .react, .react .puff { animation: none; }
+    .react .puff { display: none; }
+    .react.out { transition: none; }
+  }
 </style>
 </head>
 <body class="theme-banya">
@@ -1348,6 +1389,69 @@ function pick(i) {
   }
   save();
   document.getElementById('nextWrap').classList.add('show');
+  if (!state.exam) banyaReact(i === q.correct, i, q.correct);
+}
+
+// ---- Banya reactions to an answer (practice mode, banya theme only). Visual only: scoring is untouched.
+const REACT_WRONG = [
+  'Веник разочарован тобой...',
+  'Ты сюда учиться пришёл или париться?',
+  'Твои знания вышли в предбанник.',
+  'Пар пошёл, а знания не пришли.',
+  'Брат, даже веник знает правильный ответ.',
+  'Преподаватель почувствовал это на расстоянии.',
+  'Минус один градус IQ, плюс пять градусов в бане.',
+  'Срочно вызвать банного мастера!',
+  'Это был не тот вариант, чемпион.',
+  'Не переживай, в бане ответы не спрашивают.',
+  'Знания испарились вместе с паром.',
+  'Холодной водой бы тебя окатить.',
+  'Шапку надел, а голову забыл.',
+  'Даже ковш в шоке.',
+  'Полотенце бросили на ринг.',
+  'Это ответ из парилки, не из учебника.'
+];
+const REACT_RIGHT = [
+  'Красава, пар заслужен!',
+  'Веник гордится тобой.',
+  'Вот это жар!',
+  'Знания на месте, баня ждёт.',
+  'Чётко, как ковш воды на камни.',
+  'Плюс градус к уважению.',
+  'Преподаватель одобряет.',
+  'Горячо!'
+];
+const MEME_WRONG = ['m1', 'm2'];
+const MEME_RIGHT = ['m3', 'm4', 'm5'];
+const lastPick = {};
+function pickNew(list, key) {
+  let k = Math.floor(Math.random() * list.length);
+  if (list.length > 1 && k === lastPick[key]) k = (k + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+  lastPick[key] = k;
+  return list[k];
+}
+let reactTimer = 0;
+function banyaReact(ok, chosen, correct) {
+  if (!document.body.classList.contains('theme-banya')) return;
+  const opt = document.querySelector(`#opts .opt[data-i="${ok ? correct : chosen}"]`);
+  if (opt) {
+    opt.classList.remove('r-shake', 'r-glow');
+    void opt.offsetWidth;
+    opt.classList.add(ok ? 'r-glow' : 'r-shake');
+  }
+  const meme = ok ? (Math.random() < 0.3 ? pickNew(MEME_RIGHT, 'mr') : '') : pickNew(MEME_WRONG, 'mw');
+  const text = ok ? pickNew(REACT_RIGHT, 'tr') : pickNew(REACT_WRONG, 'tw');
+  document.querySelectorAll('.react').forEach(e => e.remove());
+  const box = document.createElement('div');
+  box.className = 'react ' + (ok ? 'is-ok' : 'is-bad');
+  box.setAttribute('role', 'status');
+  box.innerHTML = `${meme ? `<img src="memes/${meme}.jpg" alt="" onerror="this.remove()">` : ''}<span>${text}</span>${ok ? '' : '<i class="puff"></i><i class="puff"></i><i class="puff"></i>'}`;
+  document.body.appendChild(box);
+  clearTimeout(reactTimer);
+  reactTimer = setTimeout(() => {
+    box.classList.add('out');
+    setTimeout(() => box.remove(), 300);
+  }, ok ? 1500 : 1900);
 }
 
 // Plain text of the current question for pasting into a chat:
