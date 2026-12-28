@@ -588,6 +588,49 @@
   body.theme-banya header h1 svg { display: inline; }
   .head-r { display: flex; gap: 8px; }
 
+  /* Banya variant B: wooden plaque card, thermometer progress, wooden token. */
+  body.theme-banya {
+    --wood:
+      repeating-linear-gradient(91deg, rgba(120, 70, 30, .07) 0 1px, transparent 1px 5px, rgba(120, 70, 30, .05) 5px 6px, transparent 6px 13px),
+      linear-gradient(90deg, #dcb47f, #e6c393 30%, #d8ae78 55%, #e4c08e 80%, #d9b07b);
+  }
+  body.theme-banya :is(.card, .qcard) {
+    border: 10px solid transparent;
+    background:
+      linear-gradient(rgba(253, 246, 236, .96), rgba(250, 240, 226, .96)) padding-box,
+      var(--wood) border-box;
+    box-shadow: 0 0 0 1px rgba(120, 72, 36, .35), inset 0 0 0 1px rgba(120, 72, 36, .25), 0 22px 50px -18px rgba(30, 12, 2, .65);
+  }
+  body.theme-banya .qcard.is-exam { border-color: transparent; }
+  body.theme-banya .qmeta .chip { background: none; border: 0; padding: 0; }
+  body.theme-banya .bar {
+    height: 14px; border-radius: 999px;
+    border: 1px solid rgba(150, 95, 55, .35);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 19px, rgba(150, 95, 55, .35) 19px 20px) 0 50% / 100% 6px no-repeat,
+      #f6e9d8;
+  }
+  body.theme-banya .bar > div {
+    margin: 2px; height: 8px; border-radius: 999px;
+    min-width: 10px;
+    background: linear-gradient(90deg, #c8541a, #e8893a);
+  }
+  body.theme-banya .tools .banya {
+    background: var(--wood); color: #4a2a12;
+    border: 1px solid rgba(120, 72, 36, .45);
+    border-radius: 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 4px rgba(60, 30, 10, .25);
+  }
+  body.theme-banya header h1 {
+    background: var(--wood); color: #4a2a12;
+    border: 1px solid rgba(120, 72, 36, .45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 10px rgba(30, 12, 2, .35);
+  }
+  body.theme-banya #themeBtn, body.theme-banya #homeBtn {
+    background: rgba(60, 32, 16, .5); color: #fff4ea;
+    border: 1px solid rgba(255, 236, 214, .55);
+  }
+
   /* Answer reactions */
   @keyframes rShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px) rotate(-.6deg); } 40% { transform: translateX(6px) rotate(.5deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
   @keyframes rGlow { 0% { box-shadow: 0 0 0 0 rgba(52, 199, 89, .55); } 100% { box-shadow: 0 0 0 14px rgba(52, 199, 89, 0); } }
