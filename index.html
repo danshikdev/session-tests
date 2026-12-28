@@ -261,6 +261,9 @@
     transition: color .12s ease, border-color .12s ease;
   }
   .copy-btn:hover { color: var(--text); border-color: var(--muted); }
+  .copy-btn.on { color: var(--accent); border-color: var(--accent); }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tools:empty { display: none; }
   .copy-btn.done { color: var(--ok); border-color: var(--ok); }
   .bar {
     height: 6px; background: var(--card-2);
@@ -854,20 +857,42 @@ function shuffle(arr) {
   return a;
 }
 
+// Options in the given order; the normal-Russian wording (nq / no) follows the same order.
+function permute(q, order) {
+  return {
+    q: q.q, nq: q.nq,
+    options: order.map(i => q.options[i]),
+    no: q.no ? order.map(i => q.no[i]) : undefined,
+    correct: order.indexOf(q.correct)
+  };
+}
+
+// Text to show: the teacher's file, or the normal-Russian wording when the toggle is on.
+const qT = q => (prefs.normRu && q.nq) || q.q;
+const oT = (q, i) => (prefs.normRu && q.no && q.no[i]) || q.options[i];
+const hasNorm = q => !!(q.nq || q.no);
+function normBtn(q) {
+  if (!hasNorm(q)) return '';
+  return `<button class="copy-btn${prefs.normRu ? ' on' : ''}" id="normBtn" onclick="toggleNorm()">${prefs.normRu ? 'Как в файле' : 'Нормальный русский'}</button>`;
+}
+function toggleNorm() {
+  prefs.normRu = !prefs.normRu;
+  save();
+  const q = state.questions[state.idx];
+  const t = document.getElementById('qtext');
+  if (t) t.textContent = qT(q);
+  document.querySelectorAll('.otext').forEach(e => { e.textContent = oT(q, +e.dataset.i); });
+  const b = document.getElementById('normBtn');
+  if (b) { b.textContent = prefs.normRu ? 'Как в файле' : 'Нормальный русский'; b.classList.toggle('on', prefs.normRu); }
+}
+
 function prepare(questions, meta) {
   // meta is an array of refs for mistake tracking: { s, t, i }
   let pairs = questions.map((q, idx) => ({ q, ref: meta[idx] }));
   if (prefs.shuffleQs) pairs = shuffle(pairs);
   return pairs.map(({ q, ref }) => {
-    if (prefs.shuffleOpts) {
-      const indexed = q.options.map((opt, i) => ({ opt, correct: i === q.correct }));
-      const sh = shuffle(indexed);
-      return {
-        q: q.q, options: sh.map(x => x.opt),
-        correct: sh.findIndex(x => x.correct), ref, num: q.num, ex: q.ex
-      };
-    }
-    return { q: q.q, options: q.options.slice(), correct: q.correct, ref, num: q.num, ex: q.ex };
+    const order = prefs.shuffleOpts ? shuffle([...q.options.keys()]) : [...q.options.keys()];
+    return { ...permute(q, order), ref, num: q.num, ex: q.ex };
   });
 }
 
@@ -1028,8 +1053,7 @@ function startExam() {
   const order = shuffle([...qs.keys()]).slice(0, examCount(qs.length));
   const questions = order.map(k => {
     const q = qs[k];
-    const sh = shuffle(q.options.map((opt, i) => ({ opt, correct: i === q.correct })));
-    return { q: q.q, options: sh.map(x => x.opt), correct: sh.findIndex(x => x.correct), ref: meta[k], num: q.num };
+    return { ...permute(q, shuffle([...q.options.keys()])), ref: meta[k], num: q.num };
   });
   beginQuiz(`Экзамен · ${curSubject()}`, questions);
   state.exam = true;
@@ -1053,12 +1077,13 @@ function renderExam() {
       <div class="exam-nav" id="examNav">
         ${questions.map((_, k) => `<button class="nav-n${answers[k] !== undefined ? ' done' : ''}${k === idx ? ' cur' : ''}" onclick="examGo(${k})">${k + 1}</button>`).join('')}
       </div>
-      <div class="qtext">${escapeHtml(q.q)}</div>
+      ${hasNorm(q) ? `<div class="tools">${normBtn(q)}</div>` : ''}
+      <div class="qtext" id="qtext">${escapeHtml(qT(q))}</div>
       <div class="opts">
         ${q.options.map((opt, i) => `
           <button class="opt${answers[idx] === i ? ' chosen' : ''}" onclick="examPick(${i})">
             <span class="letter">${String.fromCharCode(65 + i)}</span>
-            <span>${escapeHtml(opt)}</span>
+            <span class="otext" data-i="${i}">${escapeHtml(oT(q, i))}</span>
           </button>`).join('')}
       </div>
       <div class="exam-step">
@@ -1151,9 +1176,9 @@ function render() {
         ${wrong.length ? `<div class="review">
           <div class="review-h">Ошибки · ${wrong.length}</div>
           ${wrong.map(({ q, a }) => `<div class="review-item">
-            <div class="rq">${escapeHtml(q.q)}</div>
-            <div class="ra">${a === undefined ? 'Нет ответа' : `Твой ответ: ${L(a)}) ${escapeHtml(q.options[a])}`}</div>
-            <div class="rc">Правильно: ${L(q.correct)}) ${escapeHtml(q.options[q.correct])}</div>
+            <div class="rq">${escapeHtml(qT(q))}</div>
+            <div class="ra">${a === undefined ? 'Нет ответа' : `Твой ответ: ${L(a)}) ${escapeHtml(oT(q, a))}`}</div>
+            <div class="rc">Правильно: ${L(q.correct)}) ${escapeHtml(oT(q, q.correct))}</div>
           </div>`).join('')}
         </div>` : ''}
         <div class="actions" style="margin-top: 28px;">
@@ -1184,13 +1209,13 @@ function render() {
         ${state.exam ? '<span class="exam-tag">Экзамен</span>' : `<span>${correct}/${answered} ✓</span>`}
       </div>
       <div class="bar"><div style="width:${idx / questions.length * 100}%"></div></div>
-      ${state.exam ? '' : '<button class="copy-btn" id="copyBtn" onclick="copyForChat()">Копировать для ChatGPT</button>'}
-      <div class="qtext">${escapeHtml(q.q)}</div>
+      <div class="tools">${state.exam ? '' : '<button class="copy-btn" id="copyBtn" onclick="copyForChat()">Копировать для ChatGPT</button>'}${normBtn(q)}</div>
+      <div class="qtext" id="qtext">${escapeHtml(qT(q))}</div>
       <div class="opts" id="opts">
         ${q.options.map((opt, i) => `
           <button class="opt" data-i="${i}" onclick="pick(${i})">
             <span class="letter">${String.fromCharCode(65 + i)}</span>
-            <span>${escapeHtml(opt)}</span>
+            <span class="otext" data-i="${i}">${escapeHtml(oT(q, i))}</span>
           </button>`).join('')}
       </div>
       <div class="next-wrap" id="nextWrap">
@@ -1232,11 +1257,11 @@ function questionText() {
   const q = state.questions[state.idx];
   const clean = t => String(t).replace(/\s+/g, ' ').trim();
   const L = i => String.fromCharCode(65 + i);
-  const lines = [clean(q.q), '', ...q.options.map((o, i) => `${L(i)}) ${clean(o)}`)];
+  const lines = [clean(qT(q)), '', ...q.options.map((o, i) => `${L(i)}) ${clean(oT(q, i))}`)];
   if (state.picked) {
     const mine = state.pickedIdx, ok = mine === q.correct;
-    lines.push('', `Мой ответ: ${L(mine)}) ${clean(q.options[mine])} — ${ok ? 'правильно' : 'неправильно'}`);
-    if (!ok) lines.push(`Правильный ответ: ${L(q.correct)}) ${clean(q.options[q.correct])}`);
+    lines.push('', `Мой ответ: ${L(mine)}) ${clean(oT(q, mine))} — ${ok ? 'правильно' : 'неправильно'}`);
+    if (!ok) lines.push(`Правильный ответ: ${L(q.correct)}) ${clean(oT(q, q.correct))}`);
   }
   return lines.join('\n');
 }
