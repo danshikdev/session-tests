@@ -158,6 +158,11 @@
     position: relative;
     overflow: hidden;
   }
+  .qsec {
+    margin: -4px 0 12px;
+    font-size: 13px; font-weight: 700; color: var(--accent);
+    text-transform: uppercase; letter-spacing: .04em;
+  }
   .qmeta {
     display: flex; justify-content: space-between; align-items: center;
     font-size: 13px; color: var(--muted);
@@ -1213,6 +1218,7 @@ function renderExam() {
         <span>Вопрос ${idx + 1} из ${n}</span>
         <span class="exam-tag">Экзамен</span>
       </div>
+      ${sectionLine(q)}
       <div class="exam-nav" id="examNav">
         ${questions.map((_, k) => `<button class="nav-n${answers[k] !== undefined ? ' done' : ''}${k === idx ? ' cur' : ''}" onclick="examGo(${k})">${k + 1}</button>`).join('')}
       </div>
@@ -1349,6 +1355,7 @@ function render() {
         ${state.exam ? '<span class="exam-tag">Экзамен</span>' : `<span>${correct}/${answered} ✓</span>`}
       </div>
       <div class="bar"><div style="width:${idx / questions.length * 100}%"></div></div>
+      ${sectionLine(q)}
       <div class="tools">${state.exam ? '' : '<button class="copy-btn" id="copyBtn" onclick="copyForChat()">Копировать для ChatGPT</button>'}${banyaChip()}</div>
       <div class="qtext">${escapeHtml(q.q)}</div>
       <div class="opts" id="opts">
@@ -1363,6 +1370,15 @@ function render() {
         <button class="btn primary" onclick="next()">Дальше →</button>
       </div>
     </div>`;
+}
+
+// Section (topic) of the question, numbered as in the teacher's file: identical questions
+// in different sections have different answers, and the exam shows the section on top.
+function sectionLine(q) {
+  const r = q.ref;
+  const t = r && DATA[r.s] && DATA[r.s][r.t];
+  if (!t) return '';
+  return `<div class="qsec">Раздел ${r.t + 1} · ${escapeHtml(t.name)}</div>`;
 }
 
 function pick(i) {
