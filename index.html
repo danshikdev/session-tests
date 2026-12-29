@@ -651,6 +651,31 @@
       #f6ead9;
   }
 
+  /* Search */
+  #sq {
+    width: 100%; min-height: 48px; padding: 0 14px;
+    border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--text);
+    font: inherit; font-size: 17px;
+  }
+  .seg-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .seg button {
+    border: 0; background: transparent; color: var(--muted);
+    font: inherit; font-size: 14px; font-weight: 600; padding: 7px 12px; cursor: pointer;
+  }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .s-sum { margin: 12px 0 8px; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .s-item { padding: 14px 0; border-top: 1px solid var(--border); }
+  .s-where { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  .s-q { font-weight: 600; font-size: 16px; line-height: 1.4; margin-bottom: 6px; }
+  .s-o { font-size: 15px; line-height: 1.4; color: var(--muted); padding: 2px 0 2px 22px; position: relative; }
+  .s-o b { position: absolute; left: 0; font-weight: 700; }
+  .s-o.ok { color: var(--ok); font-weight: 600; }
+  .s-o.ok::after { content: ' (правильный)'; font-weight: 500; font-size: 13px; }
+  mark { background: rgba(232, 139, 58, .35); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .s-more { margin-top: 10px; }
+
   /* Answer reactions */
   @keyframes rShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px) rotate(-.6deg); } 40% { transform: translateX(6px) rotate(.5deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
   @keyframes rGlow { 0% { box-shadow: 0 0 0 0 rgba(52, 199, 89, .55); } 100% { box-shadow: 0 0 0 14px rgba(52, 199, 89, 0); } }
@@ -767,6 +792,23 @@
     </div>
     </div>
     </div>
+  </div>
+
+  <div class="card search-card">
+    <span class="label">Поиск по вопросам и ответам</span>
+    <input type="search" id="sq" placeholder="Например: социальная система" autocomplete="off" oninput="searchSoon()">
+    <div class="seg-row">
+      <div class="seg" id="sScope">
+        <button data-v="subj" class="on" onclick="setSearch('scope', 'subj')">Этот предмет</button>
+        <button data-v="all" onclick="setSearch('scope', 'all')">Все предметы</button>
+      </div>
+      <div class="seg" id="sWhere">
+        <button data-v="any" class="on" onclick="setSearch('where', 'any')">Везде</button>
+        <button data-v="q" onclick="setSearch('where', 'q')">Вопросы</button>
+        <button data-v="a" onclick="setSearch('where', 'a')">Ответы</button>
+      </div>
+    </div>
+    <div id="sResults"></div>
   </div>
 </div>
 
@@ -991,7 +1033,7 @@ fetch('data.json').then(r => r.json()).then(d => {
   });
   // Reopen on the subject used last time.
   if (prefs.subject && DATA[prefs.subject]) subjSel.value = prefs.subject;
-  subjSel.addEventListener('change', () => { prefs.subject = subjSel.value; save(); fillTopics(); });
+  subjSel.addEventListener('change', () => { prefs.subject = subjSel.value; save(); fillTopics(); runSearch(); });
   const commitInputs = () => setRange(+document.getElementById('rFrom').value, +document.getElementById('rTo').value);
   ['rFrom', 'rTo'].forEach(id => {
     const el = document.getElementById(id);
@@ -1442,6 +1484,53 @@ function sectionLine(q) {
   const t = r && DATA[r.s] && DATA[r.s][r.t];
   if (!t) return '';
   return `<div class="qsec">Раздел ${r.t + 1} · ${escapeHtml(t.name)}</div>`;
+}
+
+// ---- Search: exact phrase (case, ё/е and extra spaces ignored) in questions and/or answers.
+const search = { scope: 'subj', where: 'any', limit: 50 };
+let searchTimer = 0;
+function searchSoon() { clearTimeout(searchTimer); search.limit = 50; searchTimer = setTimeout(runSearch, 150); }
+function setSearch(key, v) {
+  search[key] = v;
+  search.limit = 50;
+  document.querySelectorAll(`#${key === 'scope' ? 'sScope' : 'sWhere'} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  runSearch();
+}
+const normS = t => String(t).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+function markText(text, needle) {
+  // highlight on the original text: map normalized positions back by scanning char by char
+  const src = String(text);
+  const low = src.toLowerCase().replace(/ё/g, 'е');
+  let out = '', i = 0;
+  while (i < src.length) {
+    const k = low.indexOf(needle, i);
+    if (k < 0 || !needle) { out += escapeHtml(src.slice(i)); break; }
+    out += escapeHtml(src.slice(i, k)) + '<mark>' + escapeHtml(src.slice(k, k + needle.length)) + '</mark>';
+    i = k + needle.length;
+  }
+  return out;
+}
+function runSearch() {
+  const box = document.getElementById('sResults');
+  const raw = document.getElementById('sq').value;
+  const needle = normS(raw).trim();
+  if (needle.length < 2) { box.innerHTML = ''; return; }
+  const subjects = search.scope === 'all' ? Object.keys(DATA) : [curSubject()];
+  const hits = [];
+  subjects.forEach(s => DATA[s].forEach((t, ti) => t.questions.forEach((q, qi) => {
+    const inQ = search.where !== 'a' && normS(q.q).includes(needle);
+    const inA = search.where !== 'q' && q.options.some(o => normS(o).includes(needle));
+    if (inQ || inA) hits.push({ s, ti, t, q, qi });
+  })));
+  const shown = hits.slice(0, search.limit);
+  const hl = t => markText(String(t).replace(/\s+/g, ' '), needle);
+  box.innerHTML = `<div class="s-sum">${hits.length ? `Найдено: ${hits.length}` : 'Ничего не найдено. Попробуй часть слова, например «социальн».'}</div>` +
+    shown.map(({ s, ti, t, q, qi }) => `<div class="s-item">
+      <div class="s-where">${search.scope === 'all' ? escapeHtml(s) + ' · ' : ''}Раздел ${ti + 1} · ${escapeHtml(t.name)} · №${qi + 1}</div>
+      <div class="s-q">${hl(q.q)}</div>
+      ${q.options.map((o, i) => `<div class="s-o${i === q.correct ? ' ok' : ''}"><b>${String.fromCharCode(65 + i)}</b>${hl(o)}</div>`).join('')}
+    </div>`).join('') +
+    (hits.length > shown.length ? `<button class="btn s-more" onclick="search.limit += 50; runSearch()">Показать ещё (${hits.length - shown.length})</button>` : '');
 }
 
 function pick(i) {
