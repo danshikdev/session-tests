@@ -671,8 +671,15 @@
   .s-q { font-weight: 600; font-size: 16px; line-height: 1.4; margin-bottom: 6px; }
   .s-o { font-size: 15px; line-height: 1.4; color: var(--muted); padding: 2px 0 2px 22px; position: relative; }
   .s-o b { position: absolute; left: 0; font-weight: 700; }
-  .s-o.ok { color: var(--ok); font-weight: 600; }
-  .s-o.ok::after { content: ' (правильный)'; font-weight: 500; font-size: 13px; }
+  .s-o.ok b { color: var(--ok); }
+  .s-o.ok::after { content: ' (правильный)'; color: var(--ok); font-weight: 600; font-size: 13px; }
+  .s-o.hit {
+    color: var(--text); font-weight: 700;
+    background: rgba(232, 139, 58, .16);
+    border-radius: 8px; margin: 2px 0; padding: 6px 10px 6px 32px;
+  }
+  .s-o.hit b { left: 10px; top: 6px; }
+  .s-o.hit mark { background: rgba(232, 139, 58, .45); }
   mark { background: rgba(232, 139, 58, .35); color: inherit; border-radius: 3px; padding: 0 1px; }
   .s-more { margin-top: 10px; }
 
@@ -1528,7 +1535,7 @@ function runSearch() {
     shown.map(({ s, ti, t, q, qi }) => `<div class="s-item">
       <div class="s-where">${search.scope === 'all' ? escapeHtml(s) + ' · ' : ''}Раздел ${ti + 1} · ${escapeHtml(t.name)} · №${qi + 1}</div>
       <div class="s-q">${hl(q.q)}</div>
-      ${q.options.map((o, i) => `<div class="s-o${i === q.correct ? ' ok' : ''}"><b>${String.fromCharCode(65 + i)}</b>${hl(o)}</div>`).join('')}
+      ${q.options.map((o, i) => `<div class="s-o${i === q.correct ? ' ok' : ''}${search.where !== 'q' && normS(o).includes(needle) ? ' hit' : ''}"><b>${String.fromCharCode(65 + i)}</b>${hl(o)}</div>`).join('')}
     </div>`).join('') +
     (hits.length > shown.length ? `<button class="btn s-more" onclick="search.limit += 50; runSearch()">Показать ещё (${hits.length - shown.length})</button>` : '');
 }
